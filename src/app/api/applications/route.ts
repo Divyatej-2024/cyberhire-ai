@@ -1,53 +1,53 @@
-/**
- * Applications API Routes
- * CRUD operations for job applications
- */
-
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth-options';
+import { prisma } from '@/lib/prisma';
 
-// GET all applications
+const statuses = ['applied', 'interview', 'assessment', 'offer', 'rejected', 'withdrawn', 'saved'];
+const reply = (body: object, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
+
+async function currentUser() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email) return null;
+  return prisma.user.findUnique({ where: { email: session.user.email }, select: { id: true } });
+}
+
 export async function GET(request: NextRequest) {
   try {
-    const searchParams = request.nextUrl.searchParams;
-    const status = searchParams.get('status');
-
-    // TODO: Fetch from database
-    const applications = [
-      {
-        id: '1',
-        company: 'SecureBank',
-        role: 'SOC Analyst',
-        status: status || 'applied',
-        appliedAt: new Date(),
-      },
-    ];
-
-    return NextResponse.json({ success: true, data: applications });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Internal server error' },
-      { status: 500 }
-    );
+    const user = await currentUser();
+    if (!user) return reply({ success: false, error: 'Account required' }, 401);
+    const status = request.nextUrl.searchParams.get('status')?.toLowerCase();
+    if (status && !statuses.includes(status)) return reply({ success: false, error: 'Invalid status' }, 400);
+    const rows = await prisma.application.findMany({
+      where: { userId: user.id, ...(status ? { status } : {}) },
+      include: { job: { select: { company: true, title: true } } },
+      orderBy: { appliedAt: 'desc' }, take: 100,
+    });
+    return reply({ success: true, data: rows.map(row => ({ ...row, company: row.job.company, role: row.job.title })) });
+  } catch {
+    return reply({ success: false, error: 'Unable to load applications' }, 500);
   }
 }
 
-// POST new application
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-
-    // TODO: Save to database
-    const newApplication = {
-      id: Math.random().toString(36).substr(2, 9),
-      ...body,
-      appliedAt: new Date(),
-    };
-
-    return NextResponse.json({ success: true, data: newApplication }, { status: 201 });
+    const user = await currentUser();
+    if (!user) return reply({ success: false, error: 'Account required' }, 401);
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body.jobId !== 'string' || !body.jobId.trim() ||
+        (body.status !== undefined && !statuses.includes(body.status)) ||
+        (body.notes !== undefined && (typeof body.notes !== 'string' || body.notes.length > 10000))) {
+      return reply({ success: false, error: 'Invalid application' }, 400);
+    }
+    const job = await prisma.job.findUnique({ where: { id: body.jobId }, select: { id: true } });
+    if (!job) return reply({ success: false, error: 'Job not found' }, 404);
+    const row = await prisma.application.create({ data: {
+      userId: user.id, jobId: job.id, status: body.status ?? 'applied', notes: body.notes ?? '', attachments: [],
+    } });
+    return reply({ success: true, data: row }, 201);
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Invalid request' },
-      { status: 400 }
-    );
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002')
+      return reply({ success: false, error: 'Application already exists' }, 409);
+    return reply({ success: false, error: 'Unable to save application' }, 500);
   }
 }
