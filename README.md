@@ -107,6 +107,12 @@ To enable AI tailoring, set `OPENAI_API_KEY` in your server-side environment (fo
 
 AI tailoring is an editing aid, not a verification service: it must use only the supplied profile facts. Review all content, dates, skills and qualifications before sending a CV. The keyword-overlap score is a simple text signal, not a prediction of hiring success.
 
+### Application Tracker: account and database validation
+
+The applications endpoint requires an explicitly provisioned OAuth identity (provider and immutable provider account ID) linked to a local database user. A matching email is not sufficient. An administrator must verify account ownership and create the AuthIdentity mapping through an authorized database administration process. Do not link accounts based solely on email or user-supplied identifiers. Existing sessions need to sign out and sign back in. Revoking a mapping immediately blocks access to application records.
+
+CI uses an isolated PostgreSQL service and synthetic accounts to verify real persistence, unique constraints and cross-user isolation; the OAuth session boundary is mocked. No cloud database is accessed by CI. For an existing deployment, back up the database and review the additive AuthIdentity schema change before applying it; configure OAuth providers and NEXTAUTH_SECRET in the hosting secret store. Production sign-in and provisioning still require authorized testing.
+
 ## 🐳 Docker Setup
 
 ```bash

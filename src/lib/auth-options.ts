@@ -25,10 +25,16 @@ export const authOptions: NextAuthOptions = {
       // Attach user role from token if needed
       const role = (token as typeof token & { role?: string })?.role;
       if (role) (session.user as typeof session.user & { role?: string }).role = role;
+      // Values come from the authenticated provider account, not a request body or email.
+      Object.assign(session, { applicationIdentity: typeof token.applicationProvider === 'string' && typeof token.applicationSubject === 'string' ? { provider: token.applicationProvider, subject: token.applicationSubject } : undefined });
       return session;
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       if (user) (token as typeof token & { role?: string }).role = (user as { role?: string }).role;
+      if (account) {
+        token.applicationProvider = account.provider;
+        token.applicationSubject = account.providerAccountId;
+      }
       return token;
     },
   },

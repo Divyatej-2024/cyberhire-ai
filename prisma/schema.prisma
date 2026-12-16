@@ -19,6 +19,7 @@ model User {
   location      String?
   bio           String?
   
+  identities    AuthIdentity[]
   applications  Application[]
   resumes       Resume[]
   coverLetters  CoverLetter[]
@@ -31,6 +32,17 @@ model User {
   updatedAt     DateTime  @updatedAt
   
   @@index([email])
+}
+
+// Explicit OAuth account-to-owner mapping. Never link accounts by email alone.
+model AuthIdentity {
+  provider String
+  subject  String
+  userId   String
+  user     User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, subject])
+  @@index([userId])
 }
 
 // Job Model
