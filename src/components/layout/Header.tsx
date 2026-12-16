@@ -34,15 +34,15 @@ export const Header: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-10 h-10 bg-gradient-cyber rounded-lg flex items-center justify-center font-bold text-slate-900">
+          <Link href="/" className="flex min-w-0 items-center gap-2 group">
+            <div className="w-10 h-10 shrink-0 bg-gradient-cyber rounded-lg flex items-center justify-center font-bold text-slate-900">
               C
             </div>
-            <span className="text-xl font-bold text-gradient group-hover:text-cyber-300">CyberHire AI</span>
+            <span className="text-sm sm:text-xl font-bold text-gradient group-hover:text-cyber-300">CyberHire AI</span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1">
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -55,18 +55,20 @@ export const Header: React.FC = () => {
           </nav>
 
           {/* Right side buttons */}
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={() => router.push('/profile')}>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={() => router.push('/profile')}>
               Profile
             </Button>
-            <Button variant="primary" size="sm" onClick={() => router.push('/settings')}>
+            <Button variant="primary" size="sm" className="hidden sm:inline-flex" onClick={() => router.push('/settings')}>
               Settings
             </Button>
 
             {/* Mobile Menu Button */}
             <button
+              aria-label="Toggle navigation"
+              aria-expanded={isMenuOpen}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 hover:bg-slate-800 rounded-lg transition-colors"
+              className="xl:hidden p-2 hover:bg-slate-800 rounded-lg transition-colors"
             >
               <span className="text-2xl">☰</span>
             </button>
@@ -75,8 +77,8 @@ export const Header: React.FC = () => {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <nav className="md:hidden pb-4 border-t border-slate-700/50">
-            {navItems.map((item) => (
+          <nav className="xl:hidden pb-4 border-t border-slate-700/50">
+            {[...navItems, { label: 'Profile', href: '/profile' }, { label: 'Settings', href: '/settings' }].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
