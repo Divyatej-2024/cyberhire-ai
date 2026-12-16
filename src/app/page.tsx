@@ -48,12 +48,12 @@ export default function Home() {
     <div className="min-h-screen">
       <section className="relative overflow-hidden py-20 md:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-12 md:grid-cols-2">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
             <div>
               <p className="mb-4 inline-flex rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-sm text-cyan-300">
                 CyberPath OS • career operating system
               </p>
-              <h1 className="mb-6 text-5xl font-bold leading-tight md:text-6xl">
+              <h1 className="mb-6 text-4xl sm:text-5xl font-bold leading-tight lg:text-6xl">
                 Build momentum for your next <span className="text-gradient">cybersecurity move</span>
               </h1>
               <p className="mb-8 text-xl leading-relaxed text-slate-300">
@@ -70,26 +70,26 @@ export default function Home() {
             </div>
 
             <div className="rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-1 shadow-2xl shadow-cyan-500/10">
-              <div className="rounded-[22px] bg-slate-950/80 p-8">
+              <div className="rounded-[22px] bg-slate-950/80 p-4 sm:p-8">
                 <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-5">
-                  <p className="text-sm uppercase tracking-[0.3em] text-slate-400">Priority Queue</p>
+                  <p className="text-sm uppercase tracking-[0.3em] text-slate-400">Illustrative priority queue (sample data)</p>
                   <div className="mt-4 space-y-3">
                     <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <p className="font-semibold text-white">SOC Analyst II</p>
                           <p className="text-sm text-slate-400">Northstar Labs • Remote</p>
                         </div>
-                        <span className="rounded-full bg-cyan-500/15 px-2.5 py-1 text-xs text-cyan-300">91% match</span>
+                        <span className="rounded-full bg-cyan-500/15 px-2.5 py-1 text-xs text-cyan-300">Example match</span>
                       </div>
                     </div>
                     <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <p className="font-semibold text-white">Cloud Security Engineer</p>
                           <p className="text-sm text-slate-400">Aether Systems • London</p>
                         </div>
-                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs text-emerald-300">Low-risk visa</span>
+                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs text-emerald-300">Example visa signal</span>
                       </div>
                     </div>
                   </div>
