@@ -13,6 +13,20 @@ jobs:
   validate:
     name: Lint, type-check, test and build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: cyberhire_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d cyberhire_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,6 +47,14 @@ jobs:
 
       - name: Run tests
         run: npm test -- --runInBand
+
+      - name: Test real application database on disposable runner
+        env:
+          DATABASE_URL: postgresql://ci:ci-only-password@127.0.0.1:5432/cyberhire_ci
+          RUN_DB_INTEGRATION: '1'
+        run: |
+          npx prisma db push --skip-generate
+          npm test -- --runInBand route.integration.test.ts
 
       - name: Build
         run: npm run build

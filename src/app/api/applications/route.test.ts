@@ -8,13 +8,13 @@ jest.mock('next-auth', () => ({ getServerSession: jest.fn() }));
 jest.mock('@/lib/auth-options', () => ({ authOptions: {} }));
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    user: { findUnique: jest.fn() },
+    authIdentity: { findUnique: jest.fn() },
     application: { findMany: jest.fn(), create: jest.fn() },
     job: { findUnique: jest.fn() },
   },
 }));
 const session = getServerSession as jest.Mock;
-const user = prisma.user.findUnique as jest.Mock;
+const user = prisma.authIdentity.findUnique as jest.Mock;
 const findMany = prisma.application.findMany as jest.Mock;
 const create = prisma.application.create as jest.Mock;
 const job = prisma.job.findUnique as jest.Mock;
@@ -22,11 +22,13 @@ const url = 'http://localhost/api/applications';
 const request = (body: unknown) => new NextRequest(url, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
 beforeEach(() => {
   jest.resetAllMocks();
-  session.mockResolvedValue({ user: { email: 'learner@example.test' } });
-  user.mockResolvedValue({ id: 'owner' });
+  session.mockResolvedValue({ user: { email: 'learner@example.test' }, applicationIdentity: { provider: 'github', subject: 'synthetic-account' } });
+  user.mockResolvedValue({ user: { id: 'owner' } });
 });
 test('unauthenticated and unmapped accounts cannot read or create records', async () => {
   session.mockResolvedValueOnce(null);
+  expect((await GET(new NextRequest(url))).status).toBe(401);
+  session.mockResolvedValueOnce({ user: { email: 'learner@example.test' } });
   expect((await GET(new NextRequest(url))).status).toBe(401);
   user.mockResolvedValueOnce(null);
   expect((await POST(request({jobId:'job'}))).status).toBe(401);

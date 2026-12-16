@@ -8,8 +8,13 @@ const reply = (body: object, status = 200) => NextResponse.json(body, { status, 
 
 async function currentUser() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.email) return null;
-  return prisma.user.findUnique({ where: { email: session.user.email }, select: { id: true } });
+  const identity = (session as { applicationIdentity?: { provider?: string; subject?: string } } | null)?.applicationIdentity;
+  if (!identity?.provider || !identity.subject) return null;
+  const mapping = await prisma.authIdentity.findUnique({
+    where: { provider_subject: { provider: identity.provider, subject: identity.subject } },
+    select: { user: { select: { id: true } } },
+  });
+  return mapping?.user ?? null;
 }
 
 export async function GET(request: NextRequest) {
